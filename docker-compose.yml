@@ -1,0 +1,24 @@
+services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: apps/orchestrator/Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: 8787
+      CORS_ORIGIN: "*"
+      SANDBOX_IMAGE: node:20-bookworm
+      SANDBOX_MEMORY_MB: 512
+      SANDBOX_CPU_CORES: 0.5
+      SESSION_IDLE_MINUTES: 30
+      WORKSPACES_ROOT: /tmp/thin-ide/workspaces
+      PREVIEW_BASE_DOMAIN: localhost
+      AGENT_PROVIDER: mock
+      OPENAI_MODEL: gpt-4o-mini
+      MAX_AGENT_STEPS: 8
+      COMMAND_TIMEOUT_MS: 120000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/thin-ide:/tmp/thin-ide
+    restart: unless-stopped

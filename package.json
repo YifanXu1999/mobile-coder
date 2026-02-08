@@ -1,0 +1,13 @@
+{
+  "name": "thin-ide-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run -ws build --if-present",
+    "typecheck": "npm run -ws typecheck --if-present",
+    "dev:orchestrator": "npm run -w @thin-ide/orchestrator dev"
+  }
+}

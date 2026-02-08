@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.DS_Store
+.npm/
+.thin-ide/
+apps/mobile/.expo/
+apps/mobile/.expo-shared/
+apps/mobile/node_modules/
+apps/orchestrator/node_modules/
+logs/

@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Thin IDE Client",
+    "slug": "thin-ide-client",
+    "version": "0.1.0",
+    "newArchEnabled": true,
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#101820"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#101820"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

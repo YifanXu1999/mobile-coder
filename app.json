@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Thin IDE Client",
+    "slug": "thin-ide-client",
+    "version": "0.1.0",
+    "newArchEnabled": true,
+    "entryPoint": "./apps/mobile/App.tsx"
+  }
+}
