@@ -35,6 +35,7 @@ export interface SessionManagerOptions {
   sessionIdleMs: number;
   commandTimeoutMs: number;
   previewBaseDomain: string;
+  resolvePreviewUrlForPort?: (port: number) => string | undefined;
   localReposRoot: string;
   enableLocalWorkspace: boolean;
 }
@@ -121,6 +122,7 @@ export class SessionManager {
       throw new Error(`Path is outside LOCAL_REPOS_ROOT: ${absoluteWorkspace}`);
     }
 
+    await fs.mkdir(absoluteWorkspace, { recursive: true });
     const stats = await fs.stat(absoluteWorkspace);
     if (!stats.isDirectory()) {
       throw new Error(`localWorkspacePath is not a directory: ${absoluteWorkspace}`);
@@ -248,11 +250,25 @@ export class SessionManager {
     const session = this.requireSession(sessionId);
     this.touch(session);
 
-    session.previewProcess?.stop();
+    if (session.previewProcess) {
+      try {
+        session.previewProcess.stop();
+      } catch (error) {
+        this.logger.warn({ error, sessionId }, "Failed to stop previous preview process");
+      } finally {
+        session.previewProcess = undefined;
+      }
+    }
 
-    const proc = session.sandbox.startStreamingCommand(command, (chunk) => {
-      this.handlers.onTerminalData(sessionId, chunk);
-    });
+    let proc;
+    try {
+      proc = session.sandbox.startStreamingCommand(command, (chunk) => {
+        this.handlers.onTerminalData(sessionId, chunk);
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown preview start failure";
+      throw new Error(`Unable to start preview command: ${message}`);
+    }
 
     proc.onExit(({ exitCode }) => {
       this.handlers.onTerminalExit(sessionId, exitCode, command);
@@ -261,7 +277,13 @@ export class SessionManager {
     session.previewProcess = {
       command,
       port,
-      stop: () => proc.kill()
+      stop: () => {
+        try {
+          proc.kill();
+        } catch {
+          // Ignore kill errors from already-terminated processes.
+        }
+      }
     };
 
     const url = this.buildPreviewUrl(sessionId, port);
@@ -316,6 +338,11 @@ export class SessionManager {
   }
 
   private buildPreviewUrl(sessionId: string, port: number): string {
+    const mappedUrl = this.options.resolvePreviewUrlForPort?.(port);
+    if (mappedUrl) {
+      return mappedUrl;
+    }
+
     if (this.options.previewBaseDomain === "localhost") {
       return `http://localhost:${port}`;
     }

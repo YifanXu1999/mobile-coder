@@ -3,7 +3,6 @@
     "name": "Thin IDE Client",
     "slug": "thin-ide-client",
     "version": "0.1.0",
-    "newArchEnabled": true,
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {

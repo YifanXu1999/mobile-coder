@@ -83,18 +83,32 @@ export class DockerSandbox {
     return new Promise<CommandResult>((resolve, reject) => {
       let output = "";
       let finished = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
 
-      const timer = setTimeout(() => {
-        if (finished) {
+      const resetTimeout = () => {
+        if (effectiveTimeout <= 0 || !Number.isFinite(effectiveTimeout)) {
           return;
         }
-        finished = true;
-        proc.kill();
-        reject(new Error(`Command timed out after ${effectiveTimeout}ms`));
-      }, effectiveTimeout);
+
+        if (timer) {
+          clearTimeout(timer);
+        }
+
+        timer = setTimeout(() => {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          proc.kill();
+          reject(new Error(`Command timed out after ${effectiveTimeout}ms without output`));
+        }, effectiveTimeout);
+      };
+
+      resetTimeout();
 
       proc.onData((chunk) => {
         output += chunk;
+        resetTimeout();
       });
 
       proc.onExit(({ exitCode }) => {
@@ -102,7 +116,9 @@ export class DockerSandbox {
           return;
         }
         finished = true;
-        clearTimeout(timer);
+        if (timer) {
+          clearTimeout(timer);
+        }
         resolve({ exitCode, output });
       });
     });

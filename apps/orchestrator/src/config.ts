@@ -14,12 +14,15 @@ const envSchema = z.object({
   WORKSPACES_ROOT: z.string().default(".thin-ide/workspaces"),
   PREVIEW_BASE_DOMAIN: z.string().default("localhost"),
   AGENT_PROVIDER: z.enum(["mock", "openai", "codex_cli"]).default("mock"),
+  CODEX_SANDBOX_MODE: z
+    .enum(["read-only", "workspace-write", "danger-full-access"])
+    .default("danger-full-access"),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   MAX_AGENT_STEPS: z.coerce.number().int().min(1).max(20).default(8),
   COMMAND_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
   ENABLE_LOCAL_WORKSPACE: z.coerce.boolean().default(true),
-  LOCAL_REPOS_ROOT: z.string().default(".")
+  LOCAL_REPOS_ROOT: z.string().default("../..")
 });
 
 const parsed = envSchema.parse(process.env);
@@ -34,6 +37,7 @@ export const appConfig = {
   workspacesRoot: path.resolve(process.cwd(), parsed.WORKSPACES_ROOT),
   previewBaseDomain: parsed.PREVIEW_BASE_DOMAIN,
   agentProvider: parsed.AGENT_PROVIDER,
+  codexSandboxMode: parsed.CODEX_SANDBOX_MODE,
   openAiApiKey: parsed.OPENAI_API_KEY,
   openAiModel: parsed.OPENAI_MODEL,
   maxAgentSteps: parsed.MAX_AGENT_STEPS,

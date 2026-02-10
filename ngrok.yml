@@ -1,0 +1,19 @@
+version: 2
+web_addr: 127.0.0.1:4040
+
+# Set your token:
+#   ngrok config add-authtoken <YOUR_TOKEN>
+# or replace this placeholder directly.
+authtoken: "2oejE0RJQD0TsMZHUSGU97HAYnJ_6t2PResBv3pv2teD8mNpF"
+
+tunnels:
+  orchestrator:
+    proto: http
+    addr: 8787
+
+  app-10001:
+    proto: http
+    addr: 10001
+  app-10002:
+    proto: http
+    addr: 10002

@@ -6,6 +6,7 @@ export const SOCKET_EVENTS = {
   TERMINAL_DATA: "terminal:data",
   TERMINAL_EXIT: "terminal:exit",
   AGENT_MESSAGE: "agent:message",
+  AGENT_DONE: "agent:done",
   AGENT_TOOL: "agent:tool",
   PREVIEW_URL: "preview:url",
   ERROR: "error"

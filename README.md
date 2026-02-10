@@ -100,3 +100,26 @@ In the mobile app:
 - `ENOENT /var/run/docker.sock`: Docker engine is not running.
 - `EADDRINUSE 8787`: another process is already using port `8787`.
 - Mobile cannot connect: verify phone and Mac are on same network, and use LAN IP instead of `localhost`.
+
+## ngrok multi-port forwarding
+
+This repo includes `ngrok.yml` with tunnels for:
+
+- Orchestrator: `8787`
+- App preview ports: `10001` through `10010`
+
+Start all configured tunnels:
+
+```bash
+ngrok start --config ./ngrok.yml --all
+```
+
+Then use the `orchestrator` tunnel URL as `EXPO_PUBLIC_ORCHESTRATOR_URL` when launching mobile.
+
+When you run:
+
+```bash
+npm run -w @thin-ide/orchestrator dev
+```
+
+the orchestrator will automatically run `ngrok start --config ./ngrok.yml --all` (from repo root) and print the mobile launch command with the detected `orchestrator` tunnel URL.
