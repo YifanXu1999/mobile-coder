@@ -1,16 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --ink: #2e3a34;
-  --ink-soft: #5c6c63;
-  --panel: rgba(255, 255, 255, 0.82);
-  --peach: #ffd7ab;
-  --mint: #b7eccf;
-  --mint-strong: #8fd3af;
-  --sky: #f1fbf7;
+  --ink: #25332d;
+  --ink-soft: #55695f;
+  --line: rgba(37, 51, 45, 0.16);
+  --mint: #b9edcf;
+  --mint-strong: #8ad9b0;
+  --display-font: 'Fredoka', sans-serif;
 
-  font-family: 'DM Sans', sans-serif;
-  line-height: 1.5;
+  font-family: 'Manrope', sans-serif;
+  line-height: 1.45;
   font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -18,9 +17,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
 }
 
@@ -30,9 +27,9 @@ body {
   min-height: 100vh;
   color: var(--ink);
   background:
-    radial-gradient(circle at 8% 12%, #ffedd6 0%, transparent 34%),
-    radial-gradient(circle at 90% 30%, #d8f7e7 0%, transparent 28%),
-    linear-gradient(180deg, #fffaf3 0%, var(--sky) 95%);
+    radial-gradient(circle at 10% 12%, #ffe8cf 0%, transparent 34%),
+    radial-gradient(circle at 86% 26%, #dcf8ea 0%, transparent 28%),
+    linear-gradient(180deg, #fffaf2 0%, #f3fbf8 100%);
 }
 
 a {

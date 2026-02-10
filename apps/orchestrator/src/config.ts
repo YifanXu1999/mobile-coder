@@ -22,7 +22,8 @@ const envSchema = z.object({
   MAX_AGENT_STEPS: z.coerce.number().int().min(1).max(20).default(8),
   COMMAND_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
   ENABLE_LOCAL_WORKSPACE: z.coerce.boolean().default(true),
-  LOCAL_REPOS_ROOT: z.string().default("../..")
+  LOCAL_REPOS_ROOT: z.string().default("../.."),
+  TAILSCALE_PREVIEW_PORTS: z.string().default("10001,10002")
 });
 
 const parsed = envSchema.parse(process.env);
@@ -43,5 +44,25 @@ export const appConfig = {
   maxAgentSteps: parsed.MAX_AGENT_STEPS,
   commandTimeoutMs: parsed.COMMAND_TIMEOUT_MS,
   enableLocalWorkspace: parsed.ENABLE_LOCAL_WORKSPACE,
-  localReposRoot: path.resolve(process.cwd(), parsed.LOCAL_REPOS_ROOT)
+  localReposRoot: path.resolve(process.cwd(), parsed.LOCAL_REPOS_ROOT),
+  tailscalePreviewPorts: parsePortList(parsed.TAILSCALE_PREVIEW_PORTS)
 };
+
+function parsePortList(raw: string): number[] {
+  const values = raw
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0);
+
+  const unique = new Set<number>();
+
+  for (const value of values) {
+    const numeric = Number(value);
+    if (!Number.isInteger(numeric) || numeric < 1 || numeric > 65535) {
+      throw new Error(`Invalid TAILSCALE_PREVIEW_PORTS value: ${value}`);
+    }
+    unique.add(numeric);
+  }
+
+  return Array.from(unique);
+}

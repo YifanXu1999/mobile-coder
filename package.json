@@ -12,6 +12,7 @@
   "scripts": {
     "build": "npm run -ws build --if-present",
     "typecheck": "npm run -ws typecheck --if-present",
-    "dev:orchestrator": "npm run -w @thin-ide/orchestrator dev"
+    "dev:orchestrator": "npm run -w @thin-ide/orchestrator dev",
+    "dev:mobile:funnel": "node scripts/start-mobile-funnel.mjs"
   }
 }

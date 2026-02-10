@@ -7,8 +7,9 @@ function isLocalHostname(hostname: string): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 }
 
-function isNgrokHostname(hostname: string): boolean {
-  return hostname.endsWith(".ngrok-free.app") || hostname.endsWith(".ngrok.app");
+function isTailscaleHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase();
+  return normalized.endsWith(".ts.net") || normalized.endsWith(".ts.net.");
 }
 
 function readExpoExtraOrchestratorUrl(): string | null {
@@ -41,8 +42,8 @@ export function normalizeOrchestratorUrl(rawUrl: string): string {
       url.port = "8787";
     }
 
-    // ngrok public endpoints terminate on 443/80; keeping :8787 causes timeouts.
-    if (url.port === "8787" && isNgrokHostname(url.hostname)) {
+    // Tailscale Funnel public endpoints terminate on 443/8443/10000.
+    if (url.port === "8787" && isTailscaleHostname(url.hostname)) {
       url.port = "";
     }
 

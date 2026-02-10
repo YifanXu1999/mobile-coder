@@ -41,18 +41,13 @@ npm run dev:orchestrator
 
 Default server URL: `http://localhost:8787`
 
-To route commands to local Codex CLI and allow local repo sessions:
-
-```bash
-cp apps/orchestrator/.env.example apps/orchestrator/.env
-```
-
-Set in `apps/orchestrator/.env`:
+To route commands to local Codex CLI and allow local repo sessions, set in `apps/orchestrator/.env`:
 
 ```bash
 AGENT_PROVIDER=codex_cli
 ENABLE_LOCAL_WORKSPACE=true
 LOCAL_REPOS_ROOT=/Users/<you>
+TAILSCALE_PREVIEW_PORTS=10001,10002
 ```
 
 ### 4) Use Codex locally from terminal
@@ -63,21 +58,37 @@ Run Codex directly in your local terminal in your project repo:
 codex
 ```
 
-### 5) Run mobile app
+### 5) Run mobile app (Funnel workflow)
 
 ```bash
-npm run -w @thin-ide/mobile start
+npm run dev:mobile:funnel
 ```
 
-In the mobile app:
+This script automatically reads your Tailscale Funnel mapping and injects `EXPO_PUBLIC_ORCHESTRATOR_URL`.
 
-1. Set `Codex server URL`:
-   - iOS simulator: `http://localhost:8787`
-   - Physical phone: `http://<YOUR_MAC_LAN_IP>:8787`
-2. Tap `Connect Codex`
-3. (Optional) Fill `Local repo path on Mac` with an absolute path, such as `/Users/<you>/my-repo`
-4. Tap `New Session`
-5. Send command, for example: `Build a React todo app with TypeScript`
+Important:
+- Mobile users do not need to install Tailscale.
+- The phone only needs internet access to reach the public Funnel URL.
+
+## Tailscale Funnel setup
+
+Set up these mappings on your desktop (one-time or when config is reset):
+
+```bash
+tailscale up
+tailscale funnel --bg --yes --https=443 http://127.0.0.1:8787
+tailscale funnel --bg --yes --https=8443 http://127.0.0.1:10001
+tailscale funnel --bg --yes --https=10000 http://127.0.0.1:10002
+```
+
+Check status:
+
+```bash
+tailscale status --json
+tailscale funnel status --json
+```
+
+If `tailscale` is missing, install from: `https://tailscale.com/download`.
 
 ## API sketch
 
@@ -99,27 +110,5 @@ In the mobile app:
 
 - `ENOENT /var/run/docker.sock`: Docker engine is not running.
 - `EADDRINUSE 8787`: another process is already using port `8787`.
-- Mobile cannot connect: verify phone and Mac are on same network, and use LAN IP instead of `localhost`.
-
-## ngrok multi-port forwarding
-
-This repo includes `ngrok.yml` with tunnels for:
-
-- Orchestrator: `8787`
-- App preview ports: `10001` through `10010`
-
-Start all configured tunnels:
-
-```bash
-ngrok start --config ./ngrok.yml --all
-```
-
-Then use the `orchestrator` tunnel URL as `EXPO_PUBLIC_ORCHESTRATOR_URL` when launching mobile.
-
-When you run:
-
-```bash
-npm run -w @thin-ide/orchestrator dev
-```
-
-the orchestrator will automatically run `ngrok start --config ./ngrok.yml --all` (from repo root) and print the mobile launch command with the detected `orchestrator` tunnel URL.
+- Mobile cannot connect: verify orchestrator is running and `tailscale funnel status --json` includes the `8787` mapping.
+- Preview URLs are localhost only: configure Funnel mappings for preview ports `10001` and `10002`.

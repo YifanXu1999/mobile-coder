@@ -5,7 +5,9 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Allow preview through ngrok tunnels (app-10001/app-10002).
-    allowedHosts: ['.ngrok-free.app'],
+    host: '0.0.0.0',
+    port: 10002,
+    // Allow preview through Tailscale Funnel hostnames.
+    allowedHosts: ['.ts.net'],
   },
 })

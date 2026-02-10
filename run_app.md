@@ -1,4 +1,4 @@
-# Run On Android Phone + Mac
+# Run On Android Phone + Mac (Tailscale Funnel)
 
 ## 1) Start backend on Mac
 
@@ -11,29 +11,29 @@ npm run dev:orchestrator
 
 Keep this terminal running.
 
-## 2) Get your Mac LAN IP
+## 2) Ensure Tailscale is running on Mac
 
 ```bash
-ipconfig getifaddr en0
+tailscale up
+tailscale status --json
 ```
 
-Example output: `192.168.1.25`
+If `tailscale` is not found, install from `https://tailscale.com/download`.
 
-## 3) Verify phone can reach backend
+## 3) Configure required Funnel mappings
 
-On Android browser, open:
-
-`http://192.168.1.25:8787/health`
-
-Expected response:
-
-`{"ok":true,"provider":"mock"}`
+```bash
+tailscale funnel --bg --yes --https=443 http://127.0.0.1:8787
+tailscale funnel --bg --yes --https=8443 http://127.0.0.1:10001
+tailscale funnel --bg --yes --https=10000 http://127.0.0.1:10002
+tailscale funnel status --json
+```
 
 ## 4) Start mobile app on Mac (new terminal)
 
 ```bash
 cd "$(dirname "$0")"
-EXPO_PUBLIC_ORCHESTRATOR_URL=http://192.168.1.25:8787 npm run -w @thin-ide/mobile start -- --tunnel
+npm run dev:mobile:funnel
 ```
 
 Scan the Expo QR code in Expo Go on Android.
@@ -44,13 +44,17 @@ Scan the Expo QR code in Expo Go on Android.
 - Send a command, for example:
   - `Create a basic HTML page with a red button`
 
+## Notes
+
+- Users on the phone do not need to install Tailscale.
+- The phone connects to your desktop through the public Funnel URL.
+
 ## Troubleshooting
 
-1. Ensure Android phone and Mac are on the same Wi-Fi.
-2. Allow incoming connections for Node and Docker in macOS firewall.
-3. Try `--lan` instead of `--tunnel` (or vice versa).
-4. Ensure Docker Desktop is running (session creation depends on Docker).
-5. If you see `Error: spawn adb ENOENT`:
+1. Ensure Docker Desktop is running (session creation depends on Docker).
+2. If startup warns `Tailscale backend is not running`, run `tailscale up`.
+3. If startup warns missing funnel mappings, run the three `tailscale funnel --https=...` commands above.
+4. If you see `Error: spawn adb ENOENT`:
    - You do not need `adb` for QR-based Expo Go workflow. Restart and scan QR in Expo Go, do not press `a`.
    - If you want CLI Android launching, install platform tools:
 
@@ -59,7 +63,7 @@ brew install --cask android-platform-tools
 adb version
 ```
 
-6. If you see `Failed to resolve the Android SDK path` and want emulator/USB launch:
+5. If you see `Failed to resolve the Android SDK path` and want emulator/USB launch:
 
 ```bash
 echo 'export ANDROID_HOME=$HOME/Library/Android/sdk' >> ~/.zshrc
